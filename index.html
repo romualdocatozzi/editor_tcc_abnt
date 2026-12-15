@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Editor TIF / ABNT — Formatador Acadêmico (V.1.39)</title>
+  <title>Editor TIF / ABNT — Formatador Acadêmico</title>
   <style>
     :root {
       --bg-app: #cbd5e1;
@@ -1428,7 +1428,7 @@
       <span class="brand-crumb" id="crumb-title">Novo Documento em Branco</span>
     </div>
     <div class="right" style="display:flex; align-items:center; gap:10px; font-size:11px; color:#cbd5e1;">
-      <span>Editor Contínuo + Paginação Automática A4 • <b id="app-version-badge">APP V.1.39</b></span>
+      <span>Editor Contínuo + Paginação Automática A4 • <b id="app-version-badge"></b></span>
     </div>
   </div>
 
@@ -1962,6 +1962,16 @@
 
 <script>
   const APP_VERSION = 'V.1.39';
+
+  function syncAppVersionDisplay() {
+    document.title = `Editor TIF / ABNT — Formatador Acadêmico (${APP_VERSION})`;
+    const badgeEl = document.getElementById('app-version-badge');
+    if (badgeEl) {
+      badgeEl.textContent = `APP ${APP_VERSION}`;
+    }
+  }
+
+  syncAppVersionDisplay();
 
   const BLANK_STATE = {
     showGuides: true,
@@ -5057,18 +5067,18 @@
 
   document.addEventListener('paste', (e) => {
     const modalOpen = document.getElementById('modal-table').classList.contains('open');
-    if (!modalOpen) return;
-    const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
-    const imgItem = items.find(it => it.type && it.type.startsWith('image/'));
-    if (imgItem) {
-      e.preventDefault();
-      const blob = imgItem.getAsFile();
-      if (!blob) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        setTabImageDataUrl(reader.result, '✅ Imagem colada da área de transferência (Ctrl+V)');
-      };
-      reader.readAsDataURL(blob);
+    if (!modalOpen || !e.clipboardData || !e.clipboardData.items) return;
+    for (const item of e.clipboardData.items) {
+      if (item.type && item.type.startsWith('image/')) {
+        const blob = item.getAsFile();
+        if (blob) {
+          e.preventDefault();
+          const reader = new FileReader();
+          reader.onload = () => setTabImageDataUrl(reader.result, '✅ Imagem colada da área de transferência (Ctrl+V)');
+          reader.readAsDataURL(blob);
+          break;
+        }
+      }
     }
   });
 
@@ -5083,15 +5093,15 @@
       const cap = editingTabBlockEl.querySelector('.tab-caption');
       const src = editingTabBlockEl.querySelector('.tab-source');
       const img = editingTabBlockEl.querySelector('img');
-      const placeholderBox = editingTabBlockEl.querySelector('.tab-img-wrap > div');
+      const savedUrl = editingTabBlockEl.getAttribute('data-sheet-url') || '';
       document.getElementById('tab-title-input').value = cap ? cap.textContent.trim() : '';
       document.getElementById('tab-source-input').value = src ? src.textContent.trim() : 'Fonte: Dados do projeto (2026).';
-      document.getElementById('tab-url-input').value = editingTabBlockEl.getAttribute('data-sheet-url') || '';
+      document.getElementById('tab-url-input').value = savedUrl;
       if (img && img.src) {
         setSelectValue('tab-width-input', img.style.width || '90%', '90%');
-        setTabImageDataUrl(img.src, '✅ Imagem atual da tabela carregada (clique ou cole <b>Ctrl+V</b> para substituir)');
+        setTabImageDataUrl(img.src, '✅ Imagem atual carregada (clique ou cole <b>Ctrl+V</b> para substituir)');
       } else {
-        setSelectValue('tab-width-input', placeholderBox ? (placeholderBox.style.width || '90%') : '90%', '90%');
+        setSelectValue('tab-width-input', '90%', '90%');
         setTabImageDataUrl('', '');
       }
     } else {
@@ -5101,8 +5111,8 @@
       const count = (textualSec.content.match(/class="tab-caption"/g) || []).length + 1;
       document.getElementById('tab-title-input').value = `Tabela ${count}: `;
       document.getElementById('tab-url-input').value = '';
-      setSelectValue('tab-width-input', '90%', '90%');
       document.getElementById('tab-source-input').value = 'Fonte: Dados do projeto (2026).';
+      setSelectValue('tab-width-input', '90%', '90%');
       setTabImageDataUrl('', '');
     }
     document.getElementById('modal-table').classList.add('open');
@@ -5110,25 +5120,25 @@
 
   function confirmInsertTable() {
     const title = document.getElementById('tab-title-input').value.trim() || 'Tabela: Sem título';
+    const source = document.getElementById('tab-source-input').value.trim() || 'Fonte: Dados do projeto (2026).';
     const rawUrl = document.getElementById('tab-url-input').value.trim();
     const width = document.getElementById('tab-width-input').value;
-    const source = document.getElementById('tab-source-input').value.trim() || 'Fonte: Dados do projeto (2026).';
 
-    const imgPart = pendingTabDataUrl
+    const imgHTML = pendingTabDataUrl
       ? `<img src="${pendingTabDataUrl}" style="width:${width};" alt="${esc(title)}" />`
-      : `<div style="border:1px dashed #64748b; padding:20px; width:${width}; margin:0 auto; color:#64748b; font-size:10pt;">[Imagem da tabela — cole com Ctrl+V ou envie arquivo]</div>`;
+      : `<div style="border:1px dashed #64748b; padding:20px; width:${width}; margin:0 auto; color:#64748b; font-size:10pt;">[Imagem da Tabela]</div>`;
 
-    const urlChip = rawUrl
-      ? `<div><a class="tab-url-chip" href="${esc(rawUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.preventDefault(); event.stopPropagation(); openUrlViewerModal('${esc(rawUrl)}', '${esc(title)}');">🔗 Planilha / Fonte: ${esc(rawUrl)}</a></div>`
+    const chipHTML = rawUrl
+      ? `<div><span class="tab-url-chip">🔗 ${esc(rawUrl)}</span></div>`
       : '';
 
     const newTabHTML = `
       <div class="tab-caption" contenteditable="true" style="font-size:10pt; font-weight:normal; text-align:center;">${esc(title)}</div>
-      <div class="tab-img-wrap" contenteditable="false">${imgPart}${urlChip}</div>
+      <div class="tab-img-wrap" contenteditable="false">${imgHTML}${chipHTML}</div>
       <div class="tab-source" contenteditable="true" style="font-size:10pt; font-weight:normal; text-align:center;">${esc(source)}</div>
     `;
 
-    const finalizeTableRender = () => {
+    const finalizeTabRender = () => {
       if (editingTabBlockEl && document.body.contains(editingTabBlockEl)) {
         const parentBody = editingTabBlockEl.closest('.continuous-editable');
         const targetBlock = editingTabBlockEl;
@@ -5178,103 +5188,68 @@
         if (probe.naturalWidth && probe.naturalHeight) {
           imgRatioCache.set(pendingTabDataUrl, probe.naturalHeight / probe.naturalWidth);
         }
-        finalizeTableRender();
+        finalizeTabRender();
       };
-      probe.onerror = finalizeTableRender;
+      probe.onerror = finalizeTabRender;
       probe.src = pendingTabDataUrl;
     } else {
-      finalizeTableRender();
+      finalizeTabRender();
     }
   }
 
-  function importTxtFile(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const raw = reader.result.replace(/\r\n/g, '\n');
-      const lines = raw.split('\n');
-      let html = '';
-      for (const line of lines) {
-        const t = line.trim();
-        if (!t) continue;
-        if (/^(1|2|3|4|5|6|7|8|9|10)\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{3,}/.test(t) && t.length < 95) {
-          html += `<h1>${esc(t)}</h1>`;
-        } else if (/^\d+\.\d+\s+/.test(t) && t.length < 110) {
-          html += `<h2>${esc(t)}</h2>`;
-        } else if (/^\d+\.\d+\.\d+\s+/.test(t) && t.length < 120) {
-          html += `<h3>${esc(t)}</h3>`;
-        } else if (/^[-–—•*]\s+/.test(t)) {
-          html += `<p class="no-indent">${esc(t)}</p>`;
-        } else {
-          html += `<p>${esc(t)}</p>`;
-        }
-      }
-      const textualSec = state.sections.find(s => s.id === 'textual');
-      if (textualSec) {
-        textualSec.content = html || '<p></p>';
-        textualSec.enabled = true;
-        persist();
-        renderSidebar();
-        renderCenterEditor();
-        renderRightThumbnails();
-      }
-    };
-    reader.readAsText(file, 'utf-8');
-    e.target.value = '';
+  function openAddSectionModal() {
+    document.getElementById('modal-add-sec').classList.add('open');
+    toggleCustomSecName();
   }
-
-  function openAddSectionModal() { document.getElementById('modal-add-sec').classList.add('open'); }
   function toggleCustomSecName() {
     const val = document.getElementById('abnt-extra-select').value;
-    document.getElementById('custom-sec-wrap').style.display = val.startsWith('CUSTOM|') ? 'block' : 'none';
+    document.getElementById('custom-sec-wrap').style.display = val.startsWith('CUSTOM') ? 'block' : 'none';
   }
   function confirmAddSection() {
-    const [rawName, pos] = document.getElementById('abnt-extra-select').value.split('|');
+    const selVal = document.getElementById('abnt-extra-select').value;
+    const [rawName, scope] = selVal.split('|');
     let title = rawName;
-    if (rawName.startsWith('CUSTOM')) {
-      title = (document.getElementById('custom-sec-name').value.trim() || 'SEÇÃO PERSONALIZADA').toUpperCase();
+    if (rawName === 'CUSTOM') {
+      title = (document.getElementById('custom-sec-name').value.trim() || 'SEÇÃO COMPLEMENTAR').toUpperCase();
     }
-    const id = 'sec_' + Date.now();
-    const isPost = (pos === 'post');
-    const up = title.toUpperCase();
-    let type = 'deflist';
-    let tag = `Lista Alinhada • ${isPost ? 'Pós-textual' : 'Pré-textual'}`;
+    const isPost = scope === 'post';
+    let type = isPost ? 'deflist' : 'text';
+    if (['LOMBADA', 'ERRATA', 'EPÍGRAFE'].includes(title)) type = 'text';
+    if (title.includes('ILUSTRA') || title.includes('FIGURA')) type = 'lista_fig';
+    if (title.includes('TABELA')) type = 'lista_tab';
 
-    if (up.includes('ILUSTRA') || up.includes('FIGURA')) {
-      type = 'lista_fig';
-      tag = 'Automática • Pré-textual';
-    } else if (up.includes('TABELA')) {
-      type = 'lista_tab';
-      tag = 'Automática • Pré-textual';
-    } else if (['LOMBADA', 'ERRATA', 'EPÍGRAFE'].includes(up)) {
-      type = 'text';
-      tag = `Opcional • ${isPost ? 'Pós-textual' : 'Pré-textual'}`;
-    }
+    const tag = type === 'lista_fig'
+      ? 'Automática • Figuras'
+      : (type === 'lista_tab'
+        ? 'Automática • Tabelas'
+        : (type === 'deflist'
+          ? `Lista Alinhada • ${isPost ? 'Pós-textual' : 'Pré-textual'}`
+          : (isPost ? 'Pós-textual' : 'Pré-textual')));
 
     const newSec = {
-      id,
+      id: 'sec_' + Date.now(),
       title,
       tag,
       enabled: true,
       open: false,
       type,
       postTextual: isPost,
+      removable: true,
       startSide: 'auto',
-      fields: type === 'deflist' ? { lista: '', items: [{ termo: '', descricao: '' }] } : {},
-      content: type === 'text' ? '<p></p>' : ''
+      fields: { lista: '', items: [{ termo: '', descricao: '' }] },
+      content: '<p class="no-indent"></p>'
     };
-
     state.sections.push(newSec);
     sortSectionsByAbntOrder(state.sections);
     persist();
+    closeModal('modal-add-sec');
     renderSidebar();
     renderCenterEditor();
     renderRightThumbnails();
-    closeModal('modal-add-sec');
   }
-
   function removeSection(id) {
+    const sec = state.sections.find(s => s.id === id);
+    if (!canRemoveSection(sec)) return;
     state.sections = state.sections.filter(s => s.id !== id);
     persist();
     renderSidebar();
@@ -5282,131 +5257,49 @@
     renderRightThumbnails();
   }
 
-  function openAbntModal() {
-    const m = state.margins || { top: 30, left: 30, bottom: 20, right: 20 };
-    const capa = state.sections.find(s => s.id === 'capa');
-    const projTitleEl = document.getElementById('cfg-proj-title');
-    if (projTitleEl && capa && capa.fields) {
-      projTitleEl.value = capa.fields.subtitulo || capa.fields.titulo || '';
-    }
-    const fontEl = document.getElementById('cfg-font-family');
-    if (fontEl) {
-      const curFont = getComputedStyle(document.documentElement).getPropertyValue('--font-doc').trim();
-      if (curFont) fontEl.value = curFont;
-    }
-    const sizeEl = document.getElementById('cfg-doc-size');
-    if (sizeEl) {
-      const curSize = getComputedStyle(document.documentElement).getPropertyValue('--doc-size').trim();
-      if (curSize) sizeEl.value = curSize;
-    }
-    const lineEl = document.getElementById('cfg-line-height');
-    if (lineEl && state.lineHeight) lineEl.value = String(state.lineHeight);
-    const firstCmEl = document.getElementById('cfg-first-line-cm');
-    if (firstCmEl) firstCmEl.value = String(state.firstLineIndentCm ?? 1.25);
-    const quoteCmEl = document.getElementById('cfg-quote-indent-cm');
-    if (quoteCmEl) quoteCmEl.value = String(state.quoteIndentCm ?? 4.0);
-
-    document.getElementById('cfg-m-top').value = m.top;
-    document.getElementById('cfg-m-bottom').value = m.bottom;
-    document.getElementById('cfg-m-left').value = m.left;
-    document.getElementById('cfg-m-right').value = m.right;
-
-    const alignEl = document.getElementById('cfg-text-align');
-    if (alignEl && state.textAlign) alignEl.value = state.textAlign;
-    const pageNumEl = document.getElementById('cfg-page-num-mode');
-    if (pageNumEl && state.pageNumMode) pageNumEl.value = state.pageNumMode;
-    const viewEl = document.getElementById('cfg-view-mode');
-    if (viewEl) viewEl.value = state.spreadMode ? 'spread' : 'single';
-    const duplexEl = document.getElementById('cfg-duplex');
-    if (duplexEl && state.printMode) duplexEl.value = state.printMode;
-    const guidesEl = document.getElementById('cfg-show-guides');
-    if (guidesEl) guidesEl.value = state.showGuides ? 'true' : 'false';
-
-    document.getElementById('modal-abnt').classList.add('open');
+  function importTxtFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const lines = reader.result.split(/\r?\n/);
+      let html = '';
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        if (/^#{1,3}\s+/.test(trimmed)) {
+          const level = trimmed.match(/^#+/)[0].length;
+          const clean = trimmed.replace(/^#+\s*/, '');
+          html += `<h${Math.min(level, 3)}>${esc(clean)}</h${Math.min(level, 3)}>`;
+        } else {
+          html += `<p>${esc(trimmed)}</p>`;
+        }
+      });
+      const textualSec = state.sections.find(s => s.id === 'textual');
+      if (textualSec) {
+        textualSec.content = html || '<p></p>';
+        textualSec.enabled = true;
+      }
+      persist();
+      renderSidebar();
+      renderCenterEditor();
+      renderRightThumbnails();
+      alert('Arquivo .TXT importado e formatado em ABNT!');
+    };
+    reader.readAsText(file, 'UTF-8');
+    e.target.value = '';
   }
 
-  function resetAbntDefaults() {
-    const capa = state.sections.find(s => s.id === 'capa');
-    const curTitle = (capa && capa.fields) ? (capa.fields.subtitulo || capa.fields.titulo || '') : '';
-    const projTitleEl = document.getElementById('cfg-proj-title');
-    if (projTitleEl) projTitleEl.value = curTitle;
-
-    document.getElementById('cfg-font-family').value = 'Arial, Helvetica, sans-serif';
-    document.getElementById('cfg-doc-size').value = '12pt';
-    document.getElementById('cfg-line-height').value = '1.5';
-    document.getElementById('cfg-first-line-cm').value = '1.25';
-    document.getElementById('cfg-quote-indent-cm').value = '4.0';
-    document.getElementById('cfg-m-top').value = 30;
-    document.getElementById('cfg-m-bottom').value = 20;
-    document.getElementById('cfg-m-left').value = 30;
-    document.getElementById('cfg-m-right').value = 20;
-    document.getElementById('cfg-text-align').value = 'justify';
-    document.getElementById('cfg-page-num-mode').value = 'textual';
-    document.getElementById('cfg-view-mode').value = 'spread';
-    document.getElementById('cfg-duplex').value = 'duplex';
-    document.getElementById('cfg-show-guides').value = 'true';
-  }
-
-  function applyConfigAbnt() {
-    const projTitleVal = (document.getElementById('cfg-proj-title')?.value || '').trim();
-    const capa = state.sections.find(s => s.id === 'capa');
-    if (capa && capa.fields && projTitleVal) {
-      capa.fields.subtitulo = projTitleVal;
-    }
-
-    const fontVal = document.getElementById('cfg-font-family')?.value || 'Arial, Helvetica, sans-serif';
-    const sizeVal = document.getElementById('cfg-doc-size')?.value || '12pt';
-    const lineHeightVal = parseFloat(document.getElementById('cfg-line-height')?.value) || 1.5;
-    const firstLineCm = parseFloat(document.getElementById('cfg-first-line-cm')?.value);
-    const quoteIndentCm = parseFloat(document.getElementById('cfg-quote-indent-cm')?.value);
-    const textAlignVal = document.getElementById('cfg-text-align')?.value || 'justify';
-    const pageNumModeVal = document.getElementById('cfg-page-num-mode')?.value || 'textual';
-    const viewModeVal = document.getElementById('cfg-view-mode')?.value || 'spread';
-    const duplexVal = document.getElementById('cfg-duplex')?.value || 'duplex';
-    const showGuidesVal = (document.getElementById('cfg-show-guides')?.value || 'true') === 'true';
-
-    state.margins.top = parseFloat(document.getElementById('cfg-m-top').value) || 30;
-    state.margins.bottom = parseFloat(document.getElementById('cfg-m-bottom').value) || 20;
-    state.margins.left = parseFloat(document.getElementById('cfg-m-left').value) || 30;
-    state.margins.right = parseFloat(document.getElementById('cfg-m-right').value) || 20;
-    state.lineHeight = lineHeightVal;
-    state.firstLineIndentCm = Number.isFinite(firstLineCm) ? firstLineCm : 1.25;
-    state.quoteIndentCm = Number.isFinite(quoteIndentCm) ? quoteIndentCm : 4.0;
-    state.textAlign = textAlignVal;
-    state.pageNumMode = pageNumModeVal;
-    state.spreadMode = (viewModeVal === 'spread');
-    state.printMode = duplexVal;
-    state.showGuides = showGuidesVal;
-
-    document.documentElement.style.setProperty('--font-doc', fontVal);
-    document.documentElement.style.setProperty('--doc-size', sizeVal);
-    document.documentElement.style.setProperty('--margin-top', state.margins.top + 'mm');
-    document.documentElement.style.setProperty('--margin-bottom', state.margins.bottom + 'mm');
-    document.documentElement.style.setProperty('--margin-left', state.margins.left + 'mm');
-    document.documentElement.style.setProperty('--margin-right', state.margins.right + 'mm');
-
-    const m = state.margins;
-    document.getElementById('status-left').textContent =
-      `Documento ABNT NBR 14724 • Margens: Sup. ${(m.top/10).toFixed(1)}cm, Esq. ${(m.left/10).toFixed(1)}cm, Inf. ${(m.bottom/10).toFixed(1)}cm, Dir. ${(m.right/10).toFixed(1)}cm`;
-
-    persist();
-    renderSidebar();
-    renderCenterEditor();
-    renderRightThumbnails();
-    if (document.getElementById('modal-a4-viewer').classList.contains('open')) {
-      renderA4ViewerPages();
-    }
-    closeModal('modal-abnt');
-  }
-
-  function openProjectModal() { document.getElementById('modal-project').classList.add('open'); }
   function saveProject() {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+    const capa = state.sections.find(s => s.id === 'capa');
+    const slug = (capa?.fields?.subtitulo || capa?.fields?.titulo || 'projeto_abnt').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
-    a.setAttribute('href', dataStr);
-    a.setAttribute('download', 'projeto_tif_abnt.json');
-    document.body.appendChild(a); a.click(); a.remove();
+    a.href = URL.createObjectURL(blob);
+    a.download = `${slug}.json`;
+    a.click();
   }
+  function openProjectModal() { document.getElementById('modal-project').classList.add('open'); }
   function loadProjectFile(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -5414,157 +5307,210 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
-        if (parsed && Array.isArray(parsed.sections)) {
-          state = parsed;
-          if (!state.coverStyle) state.coverStyle = { bgColor: '#e2e8f0', textColor: '#0f172a', logoData: '', logoWidth: 30 };
-          if (!state.coverStyle.logoWidth) state.coverStyle.logoWidth = 30;
-          if (!state.previewZoom) state.previewZoom = 85;
-          if (typeof state.spreadMode !== 'boolean') state.spreadMode = true;
-          migrateSectionTypes(state.sections);
-          persist();
-          document.documentElement.style.setProperty('--margin-top', state.margins.top + 'mm');
-          document.documentElement.style.setProperty('--margin-left', state.margins.left + 'mm');
-          document.documentElement.style.setProperty('--margin-bottom', state.margins.bottom + 'mm');
-          document.documentElement.style.setProperty('--margin-right', state.margins.right + 'mm');
-          renderSidebar(); renderCenterEditor(); renderRightThumbnails();
-          closeModal('modal-project');
-        }
-      } catch (err) { alert('Arquivo .JSON inválido.'); }
+        state = { ...JSON.parse(JSON.stringify(BLANK_STATE)), ...parsed };
+        if (!state.coverStyle) state.coverStyle = JSON.parse(JSON.stringify(BLANK_STATE.coverStyle));
+        if (!state.coverStyle.logoWidth) state.coverStyle.logoWidth = 30;
+        if (!state.margins) state.margins = JSON.parse(JSON.stringify(BLANK_STATE.margins));
+        if (!state.previewZoom) state.previewZoom = 85;
+        migrateSectionTypes(state.sections);
+        applyMarginsToCSS();
+        persist();
+        closeModal('modal-project');
+        renderSidebar();
+        renderCenterEditor();
+        renderRightThumbnails();
+        alert('Projeto carregado com sucesso!');
+      } catch (err) {
+        alert('Arquivo .JSON inválido.');
+      }
     };
     reader.readAsText(file);
   }
   function resetToBlank() {
+    if (!confirm('Iniciar um novo documento em branco? O rascunho atual na tela será substituído.')) return;
     state = JSON.parse(JSON.stringify(BLANK_STATE));
-    migrateSectionTypes(state.sections);
+    applyMarginsToCSS();
     persist();
-    document.documentElement.style.setProperty('--margin-top', '30mm');
-    document.documentElement.style.setProperty('--margin-left', '30mm');
-    document.documentElement.style.setProperty('--margin-bottom', '20mm');
-    document.documentElement.style.setProperty('--margin-right', '20mm');
-    renderSidebar(); renderCenterEditor(); renderRightThumbnails();
     closeModal('modal-project');
+    renderSidebar();
+    renderCenterEditor();
+    renderRightThumbnails();
   }
 
-  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-  function esc(str) {
-    return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  function openAbntModal() {
+    const m = state.margins;
+    const capaSec = state.sections.find(s => s.id === 'capa');
+    const projTitleInput = document.getElementById('cfg-proj-title');
+    if (projTitleInput) {
+      projTitleInput.value = capaSec?.fields?.titulo || '';
+    }
+    document.getElementById('cfg-m-top').value = m.top;
+    document.getElementById('cfg-m-bottom').value = m.bottom;
+    document.getElementById('cfg-m-left').value = m.left;
+    document.getElementById('cfg-m-right').value = m.right;
+
+    const sizeSel = document.getElementById('cfg-doc-size');
+    const currentDocSize = getComputedStyle(document.documentElement).getPropertyValue('--doc-size').trim() || '12pt';
+    if (sizeSel) sizeSel.value = currentDocSize;
+
+    const fontSel = document.getElementById('cfg-font-family');
+    const currentFont = getComputedStyle(document.documentElement).getPropertyValue('--font-doc').trim();
+    if (fontSel) {
+      fontSel.value = currentFont.includes('Times') ? "'Times New Roman', Times, serif" : 'Arial, Helvetica, sans-serif';
+    }
+
+    const viewModeSel = document.getElementById('cfg-view-mode');
+    if (viewModeSel) viewModeSel.value = state.spreadMode ? 'spread' : 'single';
+
+    const guidesSel = document.getElementById('cfg-show-guides');
+    if (guidesSel) guidesSel.value = state.showGuides ? 'true' : 'false';
+
+    document.getElementById('modal-abnt').classList.add('open');
   }
 
-  /* =========================================================================
-     DEVICE / SCREEN COMPATIBILITY ENGINE (DESKTOP ONLY + FRIENDLY BLOCK)
-     ========================================================================= */
-  function evaluateDeviceCompatibility() {
-    const ua = navigator.userAgent || '';
-    const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-    const maxTouchPoints = Number(navigator.maxTouchPoints || 0);
-    const vw = window.innerWidth || document.documentElement.clientWidth || 0;
-    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
-
-    const isMobileUA = /Android.+Mobile|iPhone|iPod|BlackBerry|IEMobile|Opera Mini|Windows Phone/i.test(ua);
-    const isIPadUA = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && maxTouchPoints > 1);
-    const isAndroidTabletUA = /Android/i.test(ua) && !/Mobile/i.test(ua);
-    const isOtherTabletUA = /Tablet|PlayBook|Silk|Kindle/i.test(ua);
-    const hasTouchInput = ('ontouchstart' in window) || maxTouchPoints > 0;
-    const isNonDesktopPlatform = /Android|iPhone|iPad|iPod|BlackBerry|Windows Phone|webOS/i.test(ua) ||
-      /Android|iOS|iPadOS/i.test(platform);
-
-    let deviceType = 'desktop';
-    if (isMobileUA) {
-      deviceType = 'mobile';
-    } else if (isIPadUA || isAndroidTabletUA || isOtherTabletUA) {
-      deviceType = 'tablet';
-    } else if (isNonDesktopPlatform || (hasTouchInput && !/Win32|Win64|Windows|MacIntel|Linux x86_64|CrOS/i.test(ua + ' ' + platform))) {
-      deviceType = 'mobile_or_tablet';
+  function applyConfigAbnt() {
+    const projTitleInput = document.getElementById('cfg-proj-title');
+    if (projTitleInput) {
+      const capaSec = state.sections.find(s => s.id === 'capa');
+      if (capaSec && capaSec.fields) {
+        capaSec.fields.titulo = projTitleInput.value;
+      }
     }
 
-    const minW = 960;
-    const minH = 540;
-    const isScreenTooSmall = (vw < minW) || (vh < minH);
-
-    if (deviceType === 'mobile') {
-      return {
-        allow: false,
-        badge: 'Acesso exclusivo para Desktop',
-        icon: '📱🚫🖥️',
-        title: 'Este aplicativo não abre em celulares',
-        msg: 'O Editor TIF / ABNT foi criado exclusivamente para computadores desktop. Por favor, abra este endereço no navegador de um computador (PC ou notebook) para continuar.',
-        specs: `Dispositivo detectado: Celular • Janela atual: ${vw} × ${vh} px`
-      };
-    }
-
-    if (deviceType === 'tablet' || deviceType === 'mobile_or_tablet') {
-      return {
-        allow: false,
-        badge: 'Acesso exclusivo para Desktop',
-        icon: '📲🚫🖥️',
-        title: 'Este aplicativo não abre em tablets',
-        msg: 'O Editor TIF / ABNT é liberado somente para computadores desktop. Tablets — mesmo com tela grande ou na horizontal — não são suportados. Acesse por um computador desktop.',
-        specs: `Dispositivo detectado: Tablet • Janela atual: ${vw} × ${vh} px`
-      };
-    }
-
-    if (isScreenTooSmall) {
-      return {
-        allow: false,
-        badge: 'Janela reduzida no Desktop',
-        icon: '🖥️↔️',
-        title: 'Amplie a janela do seu computador',
-        msg: `Você está em um computador desktop, mas a janela atual está menor que o recomendado (${minW} × ${minH} px). Maximize ou aumente a largura da janela do navegador para usar o editor com conforto.`,
-        specs: `Dispositivo detectado: Desktop • Janela atual: ${vw} × ${vh} px • Mínimo: ${minW} × ${minH} px`
-      };
-    }
-
-    return {
-      allow: true,
-      deviceType: 'desktop',
-      vw,
-      vh
+    state.margins = {
+      top: parseFloat(document.getElementById('cfg-m-top').value) || 30,
+      bottom: parseFloat(document.getElementById('cfg-m-bottom').value) || 20,
+      left: parseFloat(document.getElementById('cfg-m-left').value) || 30,
+      right: parseFloat(document.getElementById('cfg-m-right').value) || 20
     };
-  }
 
-  function applyDeviceCompatibilityGate() {
-    const res = evaluateDeviceCompatibility();
-    const gate = document.getElementById('device-compat-gate');
-    if (!gate) return res;
-
-    if (!res.allow) {
-      const iconEl = document.getElementById('device-gate-icon');
-      const badgeEl = document.getElementById('device-gate-badge');
-      const titleEl = document.getElementById('device-gate-title');
-      const msgEl = document.getElementById('device-gate-msg');
-      const specsEl = document.getElementById('device-gate-specs');
-
-      if (iconEl) iconEl.textContent = res.icon;
-      if (badgeEl) badgeEl.textContent = res.badge;
-      if (titleEl) titleEl.textContent = res.title;
-      if (msgEl) msgEl.textContent = res.msg;
-      if (specsEl) specsEl.textContent = res.specs;
-
-      gate.classList.add('active');
-      document.body.style.overflow = 'hidden';
-    } else {
-      gate.classList.remove('active');
-      document.body.style.overflow = '';
+    const sizeSel = document.getElementById('cfg-doc-size');
+    if (sizeSel && sizeSel.value) {
+      document.documentElement.style.setProperty('--doc-size', sizeSel.value);
+      const topBarFontSel = document.getElementById('font-size-sel');
+      if (topBarFontSel) topBarFontSel.value = sizeSel.value;
     }
-    return res;
+
+    const fontSel = document.getElementById('cfg-font-family');
+    if (fontSel && fontSel.value) {
+      document.documentElement.style.setProperty('--font-doc', fontSel.value);
+    }
+
+    const viewModeSel = document.getElementById('cfg-view-mode');
+    if (viewModeSel) {
+      state.spreadMode = (viewModeSel.value === 'spread');
+    }
+
+    const guidesSel = document.getElementById('cfg-show-guides');
+    if (guidesSel) {
+      state.showGuides = (guidesSel.value === 'true');
+      const vgBtn = document.getElementById('btn-viewer-guides');
+      if (vgBtn) vgBtn.classList.toggle('active', !!state.showGuides);
+    }
+
+    applyMarginsToCSS();
+    persist();
+    closeModal('modal-abnt');
+    renderSidebar();
+    renderCenterEditor();
+    renderRightThumbnails();
   }
 
-  window.addEventListener('resize', () => {
-    applyDeviceCompatibilityGate();
-    schedulePreviewRefresh(180);
-  });
+  function resetAbntDefaults() {
+    const projTitleInput = document.getElementById('cfg-proj-title');
+    if (projTitleInput) {
+      const capaSec = state.sections.find(s => s.id === 'capa');
+      if (capaSec && capaSec.fields) projTitleInput.value = capaSec.fields.titulo || '';
+    }
+    document.getElementById('cfg-m-top').value = 30;
+    document.getElementById('cfg-m-bottom').value = 20;
+    document.getElementById('cfg-m-left').value = 30;
+    document.getElementById('cfg-m-right').value = 20;
+    const sizeSel = document.getElementById('cfg-doc-size');
+    if (sizeSel) sizeSel.value = '12pt';
+    const fontSel = document.getElementById('cfg-font-family');
+    if (fontSel) fontSel.value = 'Arial, Helvetica, sans-serif';
+    const viewModeSel = document.getElementById('cfg-view-mode');
+    if (viewModeSel) viewModeSel.value = 'spread';
+    const guidesSel = document.getElementById('cfg-show-guides');
+    if (guidesSel) guidesSel.value = 'true';
+  }
 
-  window.addEventListener('orientationchange', () => {
-    setTimeout(() => {
-      applyDeviceCompatibilityGate();
-      schedulePreviewRefresh(180);
-    }, 120);
-  });
+  function applyMarginsToCSS() {
+    const m = state.margins;
+    document.documentElement.style.setProperty('--margin-top', m.top + 'mm');
+    document.documentElement.style.setProperty('--margin-left', m.left + 'mm');
+    document.documentElement.style.setProperty('--margin-bottom', m.bottom + 'mm');
+    document.documentElement.style.setProperty('--margin-right', m.right + 'mm');
+    document.getElementById('status-left').textContent =
+      `Documento ABNT NBR 14724 • Margens: Sup. ${(m.top/10).toFixed(1)}cm, Esq. ${(m.left/10).toFixed(1)}cm, Inf. ${(m.bottom/10).toFixed(1)}cm, Dir. ${(m.right/10).toFixed(1)}cm`;
+  }
 
-  applyDeviceCompatibilityGate();
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    if (id === 'modal-image') editingFigBlockEl = null;
+    if (id === 'modal-link') editingLinkBlockEl = null;
+    if (id === 'modal-table') editingTabBlockEl = null;
+    if (id === 'modal-img-zoom') {
+      const target = document.getElementById('img-zoom-target');
+      if (target) target.src = '';
+    }
+    if (id === 'modal-url-viewer') {
+      const ifr = document.getElementById('url-viewer-iframe');
+      if (ifr) ifr.src = '';
+    }
+  }
+  function esc(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  applyMarginsToCSS();
   renderSidebar();
   renderCenterEditor();
   renderRightThumbnails();
+  (function enforceDesktopOnlyCompatibility() {
+    const gate = document.getElementById('device-compat-gate');
+    const iconEl = document.getElementById('device-gate-icon');
+    const badgeEl = document.getElementById('device-gate-badge');
+    const titleEl = document.getElementById('device-gate-title');
+    const msgEl = document.getElementById('device-gate-msg');
+    const specsEl = document.getElementById('device-gate-specs');
+
+    function evaluateDevice() {
+      const ua = navigator.userAgent || '';
+      const isTabletUA = /(ipad|tablet|playbook|silk)|(android(?!.*mobi))/i.test(ua);
+      const isMobileUA = /mobile|android.*mobi|iphone|ipod|blackberry|iemobile|opera mini/i.test(ua);
+      const isIPadOSDesktopUA = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isSmallViewport = Math.min(window.innerWidth || 0, window.innerHeight || 0) < 768 || (window.innerWidth || 0) < 960;
+
+      const isBlockedDevice = isMobileUA || isTabletUA || isIPadOSDesktopUA || isSmallViewport;
+      const category = (isMobileUA || /iphone|ipod|android.*mobi/i.test(ua))
+        ? 'Celular (Smartphone)'
+        : ((isTabletUA || isIPadOSDesktopUA) ? 'Tablet' : 'Tela reduzida / Modo não desktop');
+
+      if (isBlockedDevice) {
+        if (iconEl) iconEl.textContent = (isMobileUA || isTabletUA || isIPadOSDesktopUA) ? '📱' : '🖥️';
+        if (badgeEl) badgeEl.textContent = `Acesso bloqueado • ${category}`;
+        if (titleEl) titleEl.textContent = 'Este aplicativo é exclusivo para computador (Desktop)';
+        if (msgEl) {
+          msgEl.textContent =
+            'O Editor TIF / ABNT foi projetado exclusivamente para uso em computadores desktop com teclado, mouse e tela ampla. ' +
+            'O acesso por celular ou tablet não é permitido — mesmo quando o aparelho está na horizontal ou com zoom reduzido.';
+        }
+        if (specsEl) {
+          specsEl.textContent =
+            `Dispositivo detectado: ${category} • Resolução atual: ${window.innerWidth}×${window.innerHeight}px • Requer: Computador Desktop`;
+        }
+        if (gate) gate.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      } else {
+        if (gate) gate.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    }
+
+    evaluateDevice();
+    window.addEventListener('resize', evaluateDevice);
+    window.addEventListener('orientationchange', evaluateDevice);
+  })();
 </script>
 </body>
 </html>
