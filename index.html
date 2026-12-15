@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Editor TIF / ABNT — Formatador Acadêmico (V.1.38)</title>
+  <title>Editor TIF / ABNT — Formatador Acadêmico (V.1.39)</title>
   <style>
     :root {
       --bg-app: #cbd5e1;
@@ -1340,9 +1340,90 @@
       }
       .a4-sheet::after { display: none !important; }
     }
+  
+    /* DEVICE / SCREEN COMPATIBILITY OVERLAY */
+    #device-compat-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    #device-compat-gate.active {
+      display: flex;
+    }
+    .device-gate-card {
+      max-width: 460px;
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .device-gate-icon {
+      font-size: 44px;
+      line-height: 1;
+      margin-bottom: 14px;
+    }
+    .device-gate-badge {
+      display: inline-block;
+      background: #334155;
+      color: #93c5fd;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .device-gate-card h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .device-gate-card p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .device-gate-specs {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 12px;
+    }
+    @media print {
+      #device-compat-gate { display: none !important; }
+    }
+
   </style>
 </head>
 <body>
+
+  <!-- DEVICE / SCREEN COMPATIBILITY GATE -->
+  <div id="device-compat-gate" role="dialog" aria-modal="true" aria-labelledby="device-gate-title">
+    <div class="device-gate-card">
+      <div class="device-gate-icon" id="device-gate-icon">🖥️</div>
+      <div class="device-gate-badge" id="device-gate-badge">Editor TIF / ABNT</div>
+      <h2 id="device-gate-title">Tela maior necessária</h2>
+      <p id="device-gate-msg">Este aplicativo foi projetado para telas maiores.</p>
+      <div class="device-gate-specs" id="device-gate-specs"></div>
+    </div>
+  </div>
+
 
   <!-- TOP BRAND BAR -->
   <div class="brand-bar">
@@ -1351,7 +1432,7 @@
       <span class="brand-crumb" id="crumb-title">Novo Documento em Branco</span>
     </div>
     <div class="right" style="display:flex; align-items:center; gap:10px; font-size:11px; color:#cbd5e1;">
-      <span>Editor Contínuo + Paginação Automática A4 • <b id="app-version-badge">APP V.1.38</b></span>
+      <span>Editor Contínuo + Paginação Automática A4 • <b id="app-version-badge">APP V.1.39</b></span>
     </div>
   </div>
 
@@ -1888,7 +1969,7 @@
   </div>
 
 <script>
-  const APP_VERSION = 'V.1.38';
+  const APP_VERSION = 'V.1.39';
 
   const BLANK_STATE = {
     showGuides: true,
@@ -5525,6 +5606,81 @@
   renderCenterEditor();
   renderRightThumbnails();
   window.addEventListener('resize', () => schedulePreviewRefresh(180));
+
+  /* =========================================================================
+     DEVICE & VIEWPORT SCREEN GATE (CELULAR / TABLET / DESKTOP)
+     ========================================================================= */
+  function evaluateDeviceCompatibility() {
+    const gate = document.getElementById('device-compat-gate');
+    if (!gate) return;
+
+    const ua = navigator.userAgent || '';
+    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    const minSide = Math.min(vw, vh);
+    const maxSide = Math.max(vw, vh);
+    const isPortrait = vh > vw;
+
+    // 1. Detect smartphone (iPhone, Android phone, Windows Phone, or narrow touch device)
+    const isIPhoneOrPod = /iPhone|iPod/i.test(ua);
+    const isAndroidPhone = /Android/i.test(ua) && /Mobile/i.test(ua);
+    const isWinPhone = /Windows Phone|IEMobile|Opera Mini/i.test(ua);
+    const isSmallTouchPhone = isTouch && maxSide < 768 && minSide < 500;
+    const isPhone = isIPhoneOrPod || isAndroidPhone || isWinPhone || isSmallTouchPhone;
+
+    // 2. Detect tablet (iPad, iPadOS desktop UA with touch, Android without Mobile, or medium touch screen)
+    const isIPad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const isAndroidTablet = /Android/i.test(ua) && !/Mobile/i.test(ua);
+    const isGenericTablet = /Tablet|PlayBook|Silk|Kindle/i.test(ua) || (isTouch && !isPhone && maxSide <= 1366);
+    const isTablet = !isPhone && (isIPad || isAndroidTablet || isGenericTablet);
+
+    const iconEl = document.getElementById('device-gate-icon');
+    const badgeEl = document.getElementById('device-gate-badge');
+    const titleEl = document.getElementById('device-gate-title');
+    const msgEl = document.getElementById('device-gate-msg');
+    const specsEl = document.getElementById('device-gate-specs');
+
+    // Minimum comfortable dimensions to run the 3-column A4 workspace
+    const MIN_APP_WIDTH = 960;
+    const MIN_APP_HEIGHT = 540;
+
+    if (isPhone) {
+      iconEl.textContent = '📱';
+      badgeEl.textContent = 'Acesso via Celular Detectado';
+      titleEl.textContent = 'Disponível apenas em telas maiores';
+      msgEl.textContent = 'Olá! O Editor TIF / ABNT possui painéis simultâneos de edição contínua e diagramação A4 que somente funcionam em telas maiores (computador, notebook ou tablet de tela ampla).';
+      specsEl.textContent = `Tela atual: ${vw} × ${vh} px • Recomendado: mínimo de ${MIN_APP_WIDTH} × ${MIN_APP_HEIGHT} px`;
+      gate.classList.add('active');
+      return;
+    }
+
+    if (isTablet) {
+      const fitsCurrentOrientation = (vw >= MIN_APP_WIDTH && vh >= MIN_APP_HEIGHT);
+      if (!fitsCurrentOrientation) {
+        const fitsIfRotated = (vh >= MIN_APP_WIDTH && vw >= MIN_APP_HEIGHT);
+        iconEl.textContent = fitsIfRotated ? '🔄' : '📟';
+        badgeEl.textContent = isPortrait ? 'Tablet na Vertical' : 'Tablet na Horizontal';
+        titleEl.textContent = fitsIfRotated
+          ? 'Gire o tablet para a horizontal'
+          : 'Espaço insuficiente na tela do tablet';
+        msgEl.textContent = fitsIfRotated
+          ? 'Na orientação vertical não há largura suficiente para exibir o editor e as páginas A4 lado a lado. Vire o aparelho na horizontal ou acesse em uma tela maior.'
+          : 'Não há espaço suficiente na tela deste dispositivo para executar o Editor TIF / ABNT com conforto. Para utilizar o aplicativo, acesse por um dispositivo com tela maior (notebook ou computador).';
+        specsEl.textContent = `Tela atual: ${vw} × ${vh} px • Mínimo necessário: ${MIN_APP_WIDTH} × ${MIN_APP_HEIGHT} px`;
+        gate.classList.add('active');
+        return;
+      }
+    }
+
+    // Desktop (or tablet with ample viewport dimensions): run normally
+    gate.classList.remove('active');
+  }
+
+  evaluateDeviceCompatibility();
+  window.addEventListener('resize', evaluateDeviceCompatibility);
+  window.addEventListener('orientationchange', () => setTimeout(evaluateDeviceCompatibility, 120));
+
 </script>
 </body>
 </html>
