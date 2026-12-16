@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Editor TIF / ABNT — Formatador Acadêmico</title>
+  <title>Editor TIF / ABNT — Formatador Acadêmico (V.1.41)</title>
   <style>
     :root {
       --bg-app: #cbd5e1;
@@ -36,10 +36,16 @@
       color: var(--text-main);
       overflow: hidden;
     }
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
 
     /* TOP HEADER */
     .brand-bar {
       height: 34px;
+      flex-shrink: 0;
       background: var(--bg-darkbar);
       color: #f8fafc;
       display: flex;
@@ -120,7 +126,8 @@
     /* 3-COLUMN WORKSPACE */
     .workspace {
       display: flex;
-      height: calc(100vh - 98px);
+      flex: 1;
+      min-height: 0;
       overflow: hidden;
     }
 
@@ -421,7 +428,8 @@
       position: relative;
     }
 
-    /* INLINE FORM FIELDS INSIDE CENTER SECTION CARDS */
+
+    /* INLINE FORM FIELDS INSIDE CENTER SECTION CARDS (V.26) */
     .center-sec-controls {
       display: inline-flex;
       align-items: center;
@@ -1101,13 +1109,28 @@
       page-break-inside: avoid;
     }
 
-    /* BOTTOM STATUS BAR */
+
+    /* BOTTOM STATUS BAR (CENTER COLUMN FOOTER) */
     .statusbar {
-      height: 24px;
-      background: #f8fafc;
+      height: 26px;
+      flex-shrink: 0;
+      width: 100%;
+      background: var(--bg-topbar);
       border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 14px; font-size: 11px; color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      z-index: 20;
+    }
+    .statusbar span {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* MODALS */
@@ -1338,7 +1361,7 @@
       }
       .a4-sheet::after { display: none !important; }
     }
-
+  
     /* DEVICE / SCREEN COMPATIBILITY OVERLAY */
     #device-compat-gate {
       position: fixed;
@@ -1406,6 +1429,7 @@
     @media print {
       #device-compat-gate { display: none !important; }
     }
+
   </style>
 </head>
 <body>
@@ -1415,11 +1439,12 @@
     <div class="device-gate-card">
       <div class="device-gate-icon" id="device-gate-icon">🖥️</div>
       <div class="device-gate-badge" id="device-gate-badge">Editor TIF / ABNT</div>
-      <h2 id="device-gate-title">Exclusivo para computador (Desktop)</h2>
-      <p id="device-gate-msg">Este aplicativo funciona apenas em computadores desktop.</p>
+      <h2 id="device-gate-title">Tela maior necessária</h2>
+      <p id="device-gate-msg">Este aplicativo foi projetado para telas maiores.</p>
       <div class="device-gate-specs" id="device-gate-specs"></div>
     </div>
   </div>
+
 
   <!-- TOP BRAND BAR -->
   <div class="brand-bar">
@@ -1428,9 +1453,11 @@
       <span class="brand-crumb" id="crumb-title">Novo Documento em Branco</span>
     </div>
     <div class="right" style="display:flex; align-items:center; gap:10px; font-size:11px; color:#cbd5e1;">
-      <span>Editor Contínuo + Paginação Automática A4 • <b id="app-version-badge"></b></span>
+      <span>Editor Contínuo + Paginação Automática A4 • <b id="app-version-badge">APP V.1.41</b></span>
     </div>
   </div>
+
+
 
   <!-- 3-COLUMN WORKSPACE -->
   <div class="workspace">
@@ -1530,8 +1557,14 @@
             <svg viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M4 17v3h16v-3"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="10" y1="12" x2="14" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
           </button>
         </div>
+
+
       </div>
       <div class="center-editor-scroll" id="center-editor-scroll"></div>
+      <div class="statusbar">
+        <span id="status-left">Documento ABNT NBR 14724 • Margens: Sup. 3.0cm, Esq. 3.0cm, Inf. 2.0cm, Dir. 2.0cm</span>
+        <span id="status-right">0 Páginas • 0 palavras</span>
+      </div>
     </main>
 
     <!-- COLUMN 3: RIGHT SIDEBAR -->
@@ -1549,10 +1582,7 @@
     </aside>
   </div>
 
-  <div class="statusbar">
-    <span id="status-left">Documento ABNT NBR 14724 • Margens: Sup. 3.0cm, Esq. 3.0cm, Inf. 2.0cm, Dir. 2.0cm</span>
-    <span id="status-right">0 Páginas • 0 palavras</span>
-  </div>
+
 
   <!-- MODAL: ZOOM & ROLAGEM DE IMAGEM -->
   <div class="modal-backdrop" id="modal-img-zoom">
@@ -1961,17 +1991,7 @@
   </div>
 
 <script>
-  const APP_VERSION = 'V.1.39';
-
-  function syncAppVersionDisplay() {
-    document.title = `Editor TIF / ABNT — Formatador Acadêmico (${APP_VERSION})`;
-    const badgeEl = document.getElementById('app-version-badge');
-    if (badgeEl) {
-      badgeEl.textContent = `APP ${APP_VERSION}`;
-    }
-  }
-
-  syncAppVersionDisplay();
+  const APP_VERSION = 'V.1.41';
 
   const BLANK_STATE = {
     showGuides: true,
@@ -2216,6 +2236,9 @@
     schedulePreviewRefresh(150);
   }
 
+  /* =========================================================================
+     STRUCTURED REFERENCES (ABNT NBR 6023 - FLEXIBLE CARDS + HEIGHT PAGINATION)
+     ========================================================================= */
   function parseLegacyRefLine(rawLine) {
     const clean = String(rawLine || '').trim();
     if (!clean) {
@@ -2502,6 +2525,9 @@
     schedulePreviewRefresh(150);
   }
 
+  /* =========================================================================
+     STRICT ABNT NBR 14724 SECTION SEQUENCE ORDERING
+     ========================================================================= */
   function getAbntOrderRank(sec) {
     const id = (sec.id || '').toLowerCase();
     const up = (sec.title || '').toUpperCase().trim();
@@ -2523,14 +2549,17 @@
     if (up.includes('SÍMBOLO') || up.includes('SIMBOLO')) return 150;
     if (id === 'sumario' || up === 'SUMÁRIO' || up === 'SUMARIO' || sec.type === 'sumario') return 160;
 
+    // Custom pré-textual sections before textuais
     if (!sec.postTextual && sec.type !== 'textual' && sec.type !== 'referencias' && id !== 'anexos') {
       return 170;
     }
 
+    // Elementos Textuais
     if (id === 'textual' || up.includes('CONTEÚDO TEXTUAL') || up.includes('INTRODUÇÃO') || up.includes('CONCLUSÃO') || sec.type === 'textual') {
       return 200;
     }
 
+    // Elementos Pós-Textuais na ordem oficial NBR 14724
     if (id === 'referencias' || up === 'REFERÊNCIAS' || up === 'REFERENCIAS' || sec.type === 'referencias') return 300;
     if (up.includes('GLOSSÁRIO') || up.includes('GLOSSARIO')) return 310;
     if (up.includes('APÊNDICE') || up.includes('APENDICE')) return 320;
@@ -2716,6 +2745,117 @@
     });
   }
 
+  function buildModuleFieldsHTML(sec) {
+    if (sec.type === 'capa') {
+      const f = sec.fields;
+      const cs = state.coverStyle;
+      const lw = cs.logoWidth || 30;
+      return `
+        <div class="field"><label>Instituição</label><input type="text" placeholder="Ex: IGA - Instituto Gastronômico das Américas" value="${esc(f.instituicao)}" oninput="updateField('capa','instituicao',this.value)"></div>
+        <div class="field"><label>Curso</label><input type="text" placeholder="Ex: Gastronomia" value="${esc(f.curso)}" oninput="updateField('capa','curso',this.value)"></div>
+        <div class="field"><label>Autor(es)</label><input type="text" placeholder="Nome completo do(s) autor(es)" value="${esc(f.autor)}" oninput="updateField('capa','autor',this.value)"></div>
+        <div class="field"><label>Título</label><input type="text" placeholder="Título principal do trabalho" value="${esc(f.titulo)}" oninput="updateField('capa','titulo',this.value)"></div>
+        <div class="field"><label>Subtítulo</label><input type="text" placeholder="Subtítulo (opcional)" value="${esc(f.subtitulo)}" oninput="updateField('capa','subtitulo',this.value)"></div>
+        <div class="field"><label>Natureza / Tipo (Centro)</label><input type="text" placeholder="Ex: TIF - Trabalho Integrador Final" value="${esc(f.natureza)}" oninput="updateField('capa','natureza',this.value)"></div>
+        <div class="field-row">
+          <div class="field"><label>Cidade / UF</label><input type="text" placeholder="Ex: Campinas / SP" value="${esc(f.cidade)}" oninput="updateField('capa','cidade',this.value)"></div>
+          <div class="field"><label>Ano</label><input type="text" placeholder="Ex: 2026" value="${esc(f.ano)}" oninput="updateField('capa','ano',this.value)"></div>
+        </div>
+        <div class="field">
+          <label>Fundo Capa / Contracapa & Cor da Fonte</label>
+          <div class="color-row">
+            <input type="color" value="${cs.bgColor}" onchange="updateCoverColor('bgColor', this.value)" title="Cor de Fundo">
+            <input type="color" value="${cs.textColor}" onchange="updateCoverColor('textColor', this.value)" title="Cor da Fonte">
+            <span class="preset-dot" style="background:#e2e8f0;" title="Padrão Cinza Claro" onclick="applyCoverPreset('#e2e8f0','#0f172a')"></span>
+            <span class="preset-dot" style="background:#18181b;" title="Preto" onclick="applyCoverPreset('#18181b','#ffffff')"></span>
+            <span class="preset-dot" style="background:#7c2d12;" title="Terracota" onclick="applyCoverPreset('#7c2d12','#ffffff')"></span>
+            <span class="preset-dot" style="background:#ffffff;" title="Branco" onclick="applyCoverPreset('#ffffff','#000000')"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Logotipo da Capa (Padrão 30% da Área Útil)</label>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <button class="mini-btn" onclick="document.getElementById('cover-logo-input').click()">📁 Escolher Logo</button>
+            ${cs.logoData ? `<button class="mini-btn" onclick="clearCoverLogo()">Remover</button>` : ''}
+            <input type="file" id="cover-logo-input" accept="image/*" style="display:none" onchange="uploadCoverLogo(event)">
+          </div>
+          <div style="margin-top:6px; display:flex; align-items:center; gap:8px;">
+            <span style="font-size:10.5px; color:var(--text-muted); white-space:nowrap;">Largura: <b id="logo-width-label">${lw}%</b></span>
+            <input type="range" min="10" max="100" step="5" value="${lw}" style="flex:1;" oninput="updateLogoWidth(this.value)" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Texto Opcional da Contracapa</label>
+          <input type="text" value="${esc(f.contracapaTexto || '')}" placeholder="Deixe vazio para contracapa lisa" oninput="updateField('capa','contracapaTexto',this.value)">
+        </div>
+      `;
+    }
+    if (sec.type === 'rosto') {
+      return `
+        <div class="field"><label>Nota de Natureza do Trabalho</label><textarea placeholder="Ex: Trabalho de conclusão de curso apresentado ao..." oninput="updateField('rosto','nota',this.value)">${esc(sec.fields.nota)}</textarea></div>
+        <div class="field"><label>Orientador(a)</label><input type="text" placeholder="Ex: Prof. Me. Nome do Orientador" value="${esc(sec.fields.orientador || '')}" oninput="updateField('rosto','orientador',this.value)"></div>
+      `;
+    }
+    if (sec.type === 'ficha') {
+      const f = sec.fields;
+      return `
+        <div class="field-row">
+          <div class="field"><label>Código Cutter (Coluna Esq.)</label><input type="text" placeholder="Ex: P712" value="${esc(f.cutter || '')}" oninput="updateField('ficha','cutter',this.value)"></div>
+          <div class="field"><label>Classificação CDD (Rodapé Dir.)</label><input type="text" placeholder="Ex: CDD – 647.95" value="${esc(f.cdd || '')}" oninput="updateField('ficha','cdd',this.value)"></div>
+        </div>
+        <div class="field"><label>1. Título / Responsabilidade / Local e Ano</label><textarea style="min-height:66px;" oninput="updateField('ficha','entradaPrincipal',this.value)">${esc(f.entradaPrincipal || '')}</textarea></div>
+        <div class="field"><label>2. Descrição Física (Nº de Folhas é Automático!)</label><input type="text" value="${esc(f.ilustracoes ?? 'il.')}" oninput="updateField('ficha','ilustracoes',this.value)"></div>
+        <div class="field"><label>3. Nota de Trabalho Acadêmico</label><textarea style="min-height:60px;" oninput="updateField('ficha','notaAcademica',this.value)">${esc(f.notaAcademica || '')}</textarea></div>
+        <div class="field"><label>4. Pistas (Assuntos e Entradas Secundárias)</label><textarea style="min-height:66px;" oninput="updateField('ficha','assuntos',this.value)">${esc(f.assuntos || '')}</textarea></div>
+      `;
+    }
+    if (sec.type === 'aprovacao') {
+      const af = sec.fields;
+      return `
+        <div class="field"><label>Texto de Aprovação (Recuo à Direita)</label><textarea oninput="updateField('aprovacao','nota',this.value)">${esc(af.nota || '')}</textarea></div>
+        <div class="field"><label>Local e Data de Aprovação</label><input type="text" value="${esc(af.dataAprovacao || '')}" oninput="updateField('aprovacao','dataAprovacao',this.value)"></div>
+        <div class="field"><label>Status do Trabalho</label><input type="text" value="${esc(af.statusTrabalho ?? 'Status do Trabalho:   [    ] Aprovado        [    ] Reprovado')}" oninput="updateField('aprovacao','statusTrabalho',this.value)"></div>
+        <div class="field-row">
+          <div class="field"><label>Orientador(a)</label><input type="text" value="${esc(af.orientador || '')}" oninput="updateField('aprovacao','orientador',this.value)"></div>
+          <div class="field"><label>Cargo / Função</label><input type="text" value="${esc(af.orientadorCargo ?? 'Orientador')}" oninput="updateField('aprovacao','orientadorCargo',this.value)"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Membro da Banca 1</label><input type="text" value="${esc(af.convidado1 || '')}" oninput="updateField('aprovacao','convidado1',this.value)"></div>
+          <div class="field"><label>Cargo / Instituição 1</label><input type="text" value="${esc(af.convidado1Cargo || '')}" oninput="updateField('aprovacao','convidado1Cargo',this.value)"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Membro da Banca 2</label><input type="text" value="${esc(af.convidado2 || '')}" oninput="updateField('aprovacao','convidado2',this.value)"></div>
+          <div class="field"><label>Cargo / Instituição 2</label><input type="text" value="${esc(af.convidado2Cargo || '')}" oninput="updateField('aprovacao','convidado2Cargo',this.value)"></div>
+        </div>
+      `;
+    }
+    if (sec.type === 'resumo') {
+      return `
+        <div class="field"><label>Texto do Resumo (ou edite direto no centro)</label><textarea style="min-height:100px;" oninput="updateField('resumo','texto',this.value)">${esc(sec.fields.texto)}</textarea></div>
+        <div class="field"><label>Palavras-chave</label><input type="text" value="${esc(sec.fields.palavras)}" oninput="updateField('resumo','palavras',this.value)"></div>
+      `;
+    }
+    if (sec.type === 'abstract') {
+      return `
+        <div class="field"><label>Abstract Text (or edit directly in center)</label><textarea style="min-height:100px;" oninput="updateField('abstract','texto',this.value)">${esc(sec.fields.texto)}</textarea></div>
+        <div class="field"><label>Keywords</label><input type="text" value="${esc(sec.fields.keywords)}" oninput="updateField('abstract','keywords',this.value)"></div>
+      `;
+    }
+    if (sec.type === 'siglas' || sec.type === 'deflist') {
+      return renderDefListEditorHTML(sec, true);
+    }
+    if (sec.type === 'sumario' || sec.type === 'lista_fig' || sec.type === 'lista_tab') {
+      return `<p style="margin:0; color:var(--text-muted); font-size:11px;">Preenchido automaticamente com a página real de cada título (H1/H2/H3), figura e tabela após paginar todo o documento.</p>`;
+    }
+    if (sec.type === 'referencias') {
+      return renderReferencesEditorHTML(sec, true);
+    }
+    return `<p style="margin:0; color:var(--text-muted); font-size:11px;">Edite continuamente no painel central sem cortes de página; o motor A4 à direita atualiza automaticamente.</p>`;
+  }
+
+  /* =========================================================================
+     IMAGE ZOOM MODAL & URL/SHEET MODAL
+     ========================================================================= */
   function openImageZoomModal(src, captionText) {
     if (!src) return;
     const modal = document.getElementById('modal-img-zoom');
@@ -2792,6 +2932,9 @@
     modal.classList.add('open');
   }
 
+  /* =========================================================================
+     PAGINATION ENGINE
+     ========================================================================= */
   function isAtomicMediaBlock(el) {
     if (!el || el.nodeType !== 1) return false;
     if (el.classList.contains('fig-block') || el.classList.contains('tab-block') || el.classList.contains('link-block')) {
@@ -3416,7 +3559,7 @@
               trackedHeadings.push({ secId: sec.id, tag: 'H1', text: headingTitle, page: pageCounter });
             }
             const showPageNum = (state.pageNumMode === 'none') ? false : ((state.pageNumMode === 'all') ? (pageCounter >= 2) : textualStarted);
-            const pageNumTag = showPageNum ? `<div class="page-num">${pageCounter}</div>` : '';
+          const pageNumTag = showPageNum ? `<div class="page-num">${pageCounter}</div>` : '';
             const bodyHeightStyle = cIdx === 0
               ? `max-height: calc(297mm - var(--margin-top) - var(--margin-bottom) - 34pt); overflow: hidden;`
               : `max-height: calc(297mm - var(--margin-top) - var(--margin-bottom)); overflow: hidden;`;
@@ -3746,6 +3889,9 @@
     }, delay);
   }
 
+  /* =========================================================================
+     CENTER CONTINUOUS EDITOR
+     ========================================================================= */
   function renderCenterEditor() {
     const center = document.getElementById('center-editor-scroll') || document.getElementById('center-editor-area');
     center.innerHTML = '';
@@ -4057,6 +4203,9 @@
     });
   }
 
+  /* =========================================================================
+     FULL-SCREEN A4 VIEWER MODAL + DELEGATED CLICKS ON IMAGES & TABLES
+     ========================================================================= */
   function openA4ViewerModal(scrollToPageIdx = 0) {
     renderRightThumbnails();
     const modal = document.getElementById('modal-a4-viewer');
@@ -4161,6 +4310,9 @@
     setTimeout(() => window.print(), 180);
   }
 
+  /* =========================================================================
+     INTERACTION & CRUD HELPERS
+     ========================================================================= */
   function bindRichBoxEvents(el, onSaveCallback) {
     el.addEventListener('focus', () => { activeEditableEl = el; saveEditorSelection(); });
     el.addEventListener('mouseup', () => { activeEditableEl = el; saveEditorSelection(); });
@@ -4230,6 +4382,7 @@
     if (!containerEl) return false;
     let changed = false;
 
+    // Wrap standalone <img> outside .fig-block, .tab-block, .link-block, .two-col-grid
     Array.from(containerEl.querySelectorAll('img')).forEach(img => {
       if (img.closest('.fig-block, .tab-block, .link-block, .two-col-grid')) return;
       const figBlock = document.createElement('div');
@@ -4237,7 +4390,7 @@
 
       const prev = img.previousElementSibling;
       let capText = '';
-      if (prev && /^p$/i.test(prev.tagName) && /^(Figura|Ilustração|Mapa|Gráfico|Foto|Planta) /i.test(prev.textContent.trim())) {
+      if (prev && /^p$/i.test(prev.tagName) && /^(Figura|Ilustração|Mapa|Gráfico|Foto|Planta)/i.test(prev.textContent.trim())) {
         capText = prev.textContent.trim();
         prev.remove();
       }
@@ -4276,6 +4429,7 @@
       changed = true;
     });
 
+    // Wrap standalone <table> outside .tab-block
     Array.from(containerEl.querySelectorAll('table')).forEach(tbl => {
       if (tbl.closest('.tab-block')) return;
       const tabBlock = document.createElement('div');
@@ -4305,6 +4459,7 @@
       changed = true;
     });
 
+    // Wrap standalone <iframe> outside .link-block
     Array.from(containerEl.querySelectorAll('iframe')).forEach(ifr => {
       if (ifr.closest('.link-block')) return;
       const linkBlock = document.createElement('div');
@@ -5025,6 +5180,9 @@
     insertBlockAtCursor(linkEl);
   }
 
+  /* =========================================================================
+     TABLE AS CLICKABLE IMAGE + URL (FILE UPLOAD, DRAG & DROP, CTRL+V PASTE)
+     ========================================================================= */
   function setTabImageDataUrl(dataUrl, labelMsg) {
     pendingTabDataUrl = dataUrl || '';
     const img = document.getElementById('tab-preview-img');
@@ -5052,7 +5210,7 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      setTabImageDataUrl(reader.result, '✅ ' + file.name);
+      setTabImageDataUrl(reader.result, `✅ ${esc(file.name)} (clique ou cole <b>Ctrl+V</b> para substituir)`);
     };
     reader.readAsDataURL(file);
   }
@@ -5067,19 +5225,18 @@
 
   document.addEventListener('paste', (e) => {
     const modalOpen = document.getElementById('modal-table').classList.contains('open');
-    if (!modalOpen || !e.clipboardData || !e.clipboardData.items) return;
-    for (const item of e.clipboardData.items) {
-      if (item.type && item.type.startsWith('image/')) {
-        const blob = item.getAsFile();
-        if (blob) {
-          e.preventDefault();
-          const reader = new FileReader();
-          reader.onload = () => setTabImageDataUrl(reader.result, '✅ Imagem colada da área de transferência (Ctrl+V)');
-          reader.readAsDataURL(blob);
-          break;
-        }
-      }
-    }
+    if (!modalOpen) return;
+    const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+    const imgItem = items.find(it => it.type && it.type.startsWith('image/'));
+    if (!imgItem) return;
+    const file = imgItem.getAsFile();
+    if (!file) return;
+    e.preventDefault();
+    const reader = new FileReader();
+    reader.onload = () => {
+      setTabImageDataUrl(reader.result, '✅ Imagem colada via <b>Ctrl+V</b> (clique ou cole novamente para substituir)');
+    };
+    reader.readAsDataURL(file);
   });
 
   function openTableModal(existingBlock) {
@@ -5093,15 +5250,16 @@
       const cap = editingTabBlockEl.querySelector('.tab-caption');
       const src = editingTabBlockEl.querySelector('.tab-source');
       const img = editingTabBlockEl.querySelector('img');
-      const savedUrl = editingTabBlockEl.getAttribute('data-sheet-url') || '';
+      const placeholderBox = editingTabBlockEl.querySelector('.tab-img-wrap > div');
       document.getElementById('tab-title-input').value = cap ? cap.textContent.trim() : '';
+      document.getElementById('tab-url-input').value = editingTabBlockEl.getAttribute('data-sheet-url') || '';
       document.getElementById('tab-source-input').value = src ? src.textContent.trim() : 'Fonte: Dados do projeto (2026).';
-      document.getElementById('tab-url-input').value = savedUrl;
+
       if (img && img.src) {
         setSelectValue('tab-width-input', img.style.width || '90%', '90%');
         setTabImageDataUrl(img.src, '✅ Imagem atual carregada (clique ou cole <b>Ctrl+V</b> para substituir)');
       } else {
-        setSelectValue('tab-width-input', '90%', '90%');
+        setSelectValue('tab-width-input', placeholderBox ? (placeholderBox.style.width || '90%') : '90%', '90%');
         setTabImageDataUrl('', '');
       }
     } else {
@@ -5115,21 +5273,23 @@
       setSelectValue('tab-width-input', '90%', '90%');
       setTabImageDataUrl('', '');
     }
+
     document.getElementById('modal-table').classList.add('open');
+    setTimeout(() => tabDz.focus(), 40);
   }
 
   function confirmInsertTable() {
     const title = document.getElementById('tab-title-input').value.trim() || 'Tabela: Sem título';
+    const sheetUrl = document.getElementById('tab-url-input').value.trim();
+    const width = document.getElementById('tab-width-input').value || '90%';
     const source = document.getElementById('tab-source-input').value.trim() || 'Fonte: Dados do projeto (2026).';
-    const rawUrl = document.getElementById('tab-url-input').value.trim();
-    const width = document.getElementById('tab-width-input').value;
 
     const imgHTML = pendingTabDataUrl
-      ? `<img src="${pendingTabDataUrl}" style="width:${width};" alt="${esc(title)}" />`
-      : `<div style="border:1px dashed #64748b; padding:20px; width:${width}; margin:0 auto; color:#64748b; font-size:10pt;">[Imagem da Tabela]</div>`;
+      ? `<img src="${pendingTabDataUrl}" style="width:${width};" alt="${esc(title)}" title="Clique para abrir a URL ou ampliar" />`
+      : `<div style="border:1px dashed #64748b; padding:22px; width:${width}; margin:0 auto; color:#64748b; font-size:10pt; cursor:pointer;">[Clique em Editar ou cole uma imagem com Ctrl+V para a tabela]</div>`;
 
-    const chipHTML = rawUrl
-      ? `<div><span class="tab-url-chip">🔗 ${esc(rawUrl)}</span></div>`
+    const chipHTML = sheetUrl
+      ? `<div><a class="tab-url-chip" href="${esc(sheetUrl)}" target="_blank" rel="noopener noreferrer">🔗 Abrir planilha / link externo</a></div>`
       : '';
 
     const newTabHTML = `
@@ -5141,23 +5301,8 @@
     const finalizeTabRender = () => {
       if (editingTabBlockEl && document.body.contains(editingTabBlockEl)) {
         const parentBody = editingTabBlockEl.closest('.continuous-editable');
-        const targetBlock = editingTabBlockEl;
-        targetBlock.setAttribute('data-sheet-url', rawUrl);
-        targetBlock.innerHTML = newTabHTML;
-        bindBlockCrudHover(
-          targetBlock,
-          () => openTableModal(targetBlock),
-          () => {
-            targetBlock.remove();
-            if (parentBody) {
-              const sId = parentBody.getAttribute('data-sec-id');
-              const sObj = state.sections.find(s => s.id === sId);
-              if (sObj) { sObj.content = parentBody.innerHTML; persist(); }
-            }
-            renderCenterEditor();
-            renderRightThumbnails();
-          }
-        );
+        editingTabBlockEl.setAttribute('data-sheet-url', sheetUrl);
+        editingTabBlockEl.innerHTML = newTabHTML;
         if (parentBody) {
           const secId = parentBody.getAttribute('data-sec-id');
           const sec = state.sections.find(s => s.id === secId);
@@ -5175,7 +5320,7 @@
 
       const tabEl = document.createElement('div');
       tabEl.className = 'tab-block';
-      tabEl.setAttribute('data-sheet-url', rawUrl);
+      tabEl.setAttribute('data-sheet-url', sheetUrl);
       tabEl.innerHTML = newTabHTML;
 
       closeModal('modal-table');
@@ -5197,64 +5342,60 @@
     }
   }
 
-  function openAddSectionModal() {
-    document.getElementById('modal-add-sec').classList.add('open');
-    toggleCustomSecName();
-  }
+  function openAddSectionModal() { document.getElementById('modal-add-sec').classList.add('open'); }
   function toggleCustomSecName() {
     const val = document.getElementById('abnt-extra-select').value;
     document.getElementById('custom-sec-wrap').style.display = val.startsWith('CUSTOM') ? 'block' : 'none';
   }
   function confirmAddSection() {
-    const selVal = document.getElementById('abnt-extra-select').value;
-    const [rawName, scope] = selVal.split('|');
+    const val = document.getElementById('abnt-extra-select').value;
+    const [rawName, pos] = val.split('|');
     let title = rawName;
     if (rawName === 'CUSTOM') {
-      title = (document.getElementById('custom-sec-name').value.trim() || 'SEÇÃO COMPLEMENTAR').toUpperCase();
+      title = document.getElementById('custom-sec-name').value.trim().toUpperCase() || (pos === 'pre' ? 'SEÇÃO PRÉ-TEXTUAL' : 'SEÇÃO PÓS-TEXTUAL');
     }
-    const isPost = scope === 'post';
-    let type = isPost ? 'deflist' : 'text';
-    if (['LOMBADA', 'ERRATA', 'EPÍGRAFE'].includes(title)) type = 'text';
-    if (title.includes('ILUSTRA') || title.includes('FIGURA')) type = 'lista_fig';
-    if (title.includes('TABELA')) type = 'lista_tab';
 
-    const tag = type === 'lista_fig'
-      ? 'Automática • Figuras'
-      : (type === 'lista_tab'
-        ? 'Automática • Tabelas'
-        : (type === 'deflist'
-          ? `Lista Alinhada • ${isPost ? 'Pós-textual' : 'Pré-textual'}`
-          : (isPost ? 'Pós-textual' : 'Pré-textual')));
+    const existingSame = state.sections.find(s => (s.title || '').toUpperCase().trim() === title);
+    if (existingSame) {
+      existingSame.enabled = true;
+      sortSectionsByAbntOrder(state.sections);
+      persist(); renderSidebar(); renderCenterEditor(); renderRightThumbnails(); closeModal('modal-add-sec');
+      scrollToCenterSection(existingSame.id);
+      return;
+    }
+
+    let type = 'deflist';
+    if (title.includes('ILUSTRAÇÕES')) type = 'lista_fig';
+    else if (title.includes('TABELAS')) type = 'lista_tab';
+    else if (title === 'LOMBADA' || title === 'ERRATA' || title === 'EPÍGRAFE') type = 'text';
+
+    const baseTag = pos === 'pre' ? 'Pré-textual' : 'Pós-textual';
+    const tagLabel = type === 'deflist' ? `Lista Alinhada • ${baseTag}` : baseTag;
 
     const newSec = {
       id: 'sec_' + Date.now(),
-      title,
-      tag,
+      title: title,
+      tag: tagLabel,
       enabled: true,
-      open: false,
-      type,
-      postTextual: isPost,
+      open: true,
       removable: true,
+      postTextual: pos === 'post',
       startSide: 'auto',
-      fields: { lista: '', items: [{ termo: '', descricao: '' }] },
-      content: '<p class="no-indent"></p>'
+      type: type,
+      fields: type === 'deflist' ? { lista: '', items: [{ termo: '', descricao: '' }] } : undefined,
+      content: `<p></p>`
     };
+
     state.sections.push(newSec);
     sortSectionsByAbntOrder(state.sections);
-    persist();
-    closeModal('modal-add-sec');
-    renderSidebar();
-    renderCenterEditor();
-    renderRightThumbnails();
+
+    persist(); renderSidebar(); renderCenterEditor(); renderRightThumbnails(); closeModal('modal-add-sec');
+    scrollToCenterSection(newSec.id);
   }
+
   function removeSection(id) {
-    const sec = state.sections.find(s => s.id === id);
-    if (!canRemoveSection(sec)) return;
     state.sections = state.sections.filter(s => s.id !== id);
-    persist();
-    renderSidebar();
-    renderCenterEditor();
-    renderRightThumbnails();
+    persist(); renderSidebar(); renderCenterEditor(); renderRightThumbnails();
   }
 
   function importTxtFile(e) {
@@ -5262,181 +5403,169 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const lines = reader.result.split(/\r?\n/);
+      const text = reader.result;
+      const lines = text.split(/\r?\n/);
       let html = '';
       lines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-        if (/^#{1,3}\s+/.test(trimmed)) {
-          const level = trimmed.match(/^#+/)[0].length;
-          const clean = trimmed.replace(/^#+\s*/, '');
-          html += `<h${Math.min(level, 3)}>${esc(clean)}</h${Math.min(level, 3)}>`;
+        const t = line.trim();
+        if (!t) return;
+        if (/^\d+\.\s+[A-ZÀ-Ú0-9]/.test(t)) html += `<h1>${esc(t)}</h1>`;
+        else if (/^\d+\.\d+\.?\s+/.test(t)) html += `<h2>${esc(t)}</h2>`;
+        else if (/^\d+\.\d+\.\d+\.?\s+/.test(t)) html += `<h3>${esc(t)}</h3>`;
+        else if (/^Figura\s+\d+:/i.test(t)) {
+          html += `<div class="fig-block"><div class="fig-caption" contenteditable="true" style="font-size:10pt; font-weight:normal; text-align:center;">${esc(t)}</div><div class="fig-img-wrap" contenteditable="false"><div style="border:1px dashed #64748b; padding:18px; width:85%; margin:0 auto; color:#64748b; font-size:10pt;">[Passe o mouse e clique em Editar / Substituir para inserir a imagem]</div></div><div class="fig-source" contenteditable="true" style="font-size:10pt; font-weight:normal; text-align:center;">Fonte: O autor (2026).</div></div>`;
+        } else if (/^Tabela\s+\d+:/i.test(t)) {
+          html += `<div class="tab-block" data-sheet-url=""><div class="tab-caption" contenteditable="true" style="font-size:10pt; font-weight:normal; text-align:center;">${esc(t)}</div><div class="tab-img-wrap" contenteditable="false"><div style="border:1px dashed #64748b; padding:14px; width:90%; margin:0 auto; color:#64748b; font-size:10pt;">[Passe o mouse e clique em Editar / Substituir para inserir a imagem e URL da tabela]</div></div><div class="tab-source" contenteditable="true" style="font-size:10pt; font-weight:normal; text-align:center;">Fonte: Dados do projeto (2026).</div></div>`;
         } else {
-          html += `<p>${esc(trimmed)}</p>`;
+          html += `<p>${esc(t)}</p>`;
         }
       });
       const textualSec = state.sections.find(s => s.id === 'textual');
-      if (textualSec) {
-        textualSec.content = html || '<p></p>';
-        textualSec.enabled = true;
-      }
-      persist();
-      renderSidebar();
-      renderCenterEditor();
-      renderRightThumbnails();
-      alert('Arquivo .TXT importado e formatado em ABNT!');
+      if (textualSec) { textualSec.content = html; textualSec.enabled = true; }
+      persist(); renderSidebar(); renderCenterEditor(); renderRightThumbnails();
     };
     reader.readAsText(file, 'UTF-8');
-    e.target.value = '';
   }
 
-  function saveProject() {
-    const capa = state.sections.find(s => s.id === 'capa');
-    const slug = (capa?.fields?.subtitulo || capa?.fields?.titulo || 'projeto_abnt').toLowerCase().replace(/[^a-z0-9]+/g, '_');
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${slug}.json`;
-    a.click();
+  function ensureAbntConfigDefaults() {
+    if (!state.margins) state.margins = { top: 30, left: 30, bottom: 20, right: 20 };
+    if (!state.fontFamily) state.fontFamily = "Arial, Helvetica, sans-serif";
+    if (!state.docSize) state.docSize = "12pt";
+    if (!state.lineHeight) state.lineHeight = "1.5";
+    if (state.firstLineCm === undefined || state.firstLineCm === null) state.firstLineCm = 1.25;
+    if (state.quoteIndentCm === undefined || state.quoteIndentCm === null) state.quoteIndentCm = 4.0;
+    if (!state.textAlign) state.textAlign = "justify";
+    if (!state.pageNumMode) state.pageNumMode = "textual";
+    if (!state.viewMode) state.viewMode = "spread";
+    if (!state.duplex) state.duplex = "duplex";
+    if (state.showGuides === undefined || state.showGuides === null) state.showGuides = true;
+    if (!state.projectTitle) state.projectTitle = "PARRILLA 58: Hamburgueria Premium";
   }
-  function openProjectModal() { document.getElementById('modal-project').classList.add('open'); }
-  function loadProjectFile(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(reader.result);
-        state = { ...JSON.parse(JSON.stringify(BLANK_STATE)), ...parsed };
-        if (!state.coverStyle) state.coverStyle = JSON.parse(JSON.stringify(BLANK_STATE.coverStyle));
-        if (!state.coverStyle.logoWidth) state.coverStyle.logoWidth = 30;
-        if (!state.margins) state.margins = JSON.parse(JSON.stringify(BLANK_STATE.margins));
-        if (!state.previewZoom) state.previewZoom = 85;
-        migrateSectionTypes(state.sections);
-        applyMarginsToCSS();
-        persist();
-        closeModal('modal-project');
-        renderSidebar();
-        renderCenterEditor();
-        renderRightThumbnails();
-        alert('Projeto carregado com sucesso!');
-      } catch (err) {
-        alert('Arquivo .JSON inválido.');
+
+  function applyGlobalAbntRules() {
+    ensureAbntConfigDefaults();
+    document.documentElement.style.setProperty('--font-doc', state.fontFamily);
+    document.documentElement.style.setProperty('--doc-size', state.docSize);
+
+    const lh = state.lineHeight || '1.5';
+    const flCm = Number.isFinite(parseFloat(state.firstLineCm)) ? parseFloat(state.firstLineCm) : 1.25;
+    const qCm = Number.isFinite(parseFloat(state.quoteIndentCm)) ? parseFloat(state.quoteIndentCm) : 4.0;
+    const align = state.textAlign || 'justify';
+
+    let styleTag = document.getElementById('abnt-global-rules-style');
+    if (!styleTag) {
+      styleTag = document.createElement('style');
+      styleTag.id = 'abnt-global-rules-style';
+      document.head.appendChild(styleTag);
+    }
+    styleTag.textContent = `
+      .a4-sheet, .a4-sheet p, .a4-sheet div, .a4-sheet li, .a4-sheet td, .a4-sheet th {
+        font-family: ${state.fontFamily};
       }
-    };
-    reader.readAsText(file);
-  }
-  function resetToBlank() {
-    if (!confirm('Iniciar um novo documento em branco? O rascunho atual na tela será substituído.')) return;
-    state = JSON.parse(JSON.stringify(BLANK_STATE));
-    applyMarginsToCSS();
-    persist();
-    closeModal('modal-project');
-    renderSidebar();
-    renderCenterEditor();
-    renderRightThumbnails();
+      .a4-sheet .doc-p,
+      .a4-sheet p:not(.ref-item):not(.doc-caption):not(.doc-source):not(.ficha-line):not(.ficha-cip-title) {
+        font-size: ${state.docSize};
+        line-height: ${lh};
+        text-indent: ${flCm}cm;
+        text-align: ${align};
+      }
+      .a4-sheet blockquote {
+        margin-left: ${qCm}cm;
+        line-height: 1.0;
+        font-size: 10pt;
+        text-align: ${align};
+      }
+      .continuous-section-card .rich-editor-box {
+        font-family: ${state.fontFamily};
+      }
+    `;
+
+    const sizeSel = document.getElementById('font-size-sel');
+    if (sizeSel && [...sizeSel.options].some(o => o.value === state.docSize)) {
+      sizeSel.value = state.docSize;
+    }
+
+    const guideBtn = document.getElementById('btn-viewer-guides');
+    if (guideBtn) {
+      guideBtn.classList.toggle('active', !!state.showGuides);
+    }
   }
 
   function openAbntModal() {
-    const m = state.margins;
-    const capaSec = state.sections.find(s => s.id === 'capa');
-    const projTitleInput = document.getElementById('cfg-proj-title');
-    if (projTitleInput) {
-      projTitleInput.value = capaSec?.fields?.titulo || '';
-    }
-    document.getElementById('cfg-m-top').value = m.top;
-    document.getElementById('cfg-m-bottom').value = m.bottom;
-    document.getElementById('cfg-m-left').value = m.left;
-    document.getElementById('cfg-m-right').value = m.right;
-
-    const sizeSel = document.getElementById('cfg-doc-size');
-    const currentDocSize = getComputedStyle(document.documentElement).getPropertyValue('--doc-size').trim() || '12pt';
-    if (sizeSel) sizeSel.value = currentDocSize;
-
-    const fontSel = document.getElementById('cfg-font-family');
-    const currentFont = getComputedStyle(document.documentElement).getPropertyValue('--font-doc').trim();
-    if (fontSel) {
-      fontSel.value = currentFont.includes('Times') ? "'Times New Roman', Times, serif" : 'Arial, Helvetica, sans-serif';
-    }
-
-    const viewModeSel = document.getElementById('cfg-view-mode');
-    if (viewModeSel) viewModeSel.value = state.spreadMode ? 'spread' : 'single';
-
-    const guidesSel = document.getElementById('cfg-show-guides');
-    if (guidesSel) guidesSel.value = state.showGuides ? 'true' : 'false';
-
+    ensureAbntConfigDefaults();
+    document.getElementById('cfg-proj-title').value = state.projectTitle;
+    document.getElementById('cfg-paper-size').value = 'A4';
+    document.getElementById('cfg-font-family').value = state.fontFamily;
+    document.getElementById('cfg-doc-size').value = state.docSize;
+    document.getElementById('cfg-line-height').value = state.lineHeight;
+    document.getElementById('cfg-first-line-cm').value = state.firstLineCm;
+    document.getElementById('cfg-quote-indent-cm').value = state.quoteIndentCm;
+    document.getElementById('cfg-m-top').value = state.margins.top;
+    document.getElementById('cfg-m-bottom').value = state.margins.bottom;
+    document.getElementById('cfg-m-left').value = state.margins.left;
+    document.getElementById('cfg-m-right').value = state.margins.right;
+    document.getElementById('cfg-text-align').value = state.textAlign;
+    document.getElementById('cfg-page-num-mode').value = state.pageNumMode;
+    document.getElementById('cfg-view-mode').value = state.viewMode;
+    document.getElementById('cfg-duplex').value = state.duplex;
+    document.getElementById('cfg-show-guides').value = String(!!state.showGuides);
     document.getElementById('modal-abnt').classList.add('open');
   }
 
   function applyConfigAbnt() {
-    const projTitleInput = document.getElementById('cfg-proj-title');
-    if (projTitleInput) {
-      const capaSec = state.sections.find(s => s.id === 'capa');
-      if (capaSec && capaSec.fields) {
-        capaSec.fields.titulo = projTitleInput.value;
-      }
-    }
+    ensureAbntConfigDefaults();
+    state.projectTitle = document.getElementById('cfg-proj-title').value.trim() || 'PARRILLA 58: Hamburgueria Premium';
+    state.fontFamily = document.getElementById('cfg-font-family').value;
+    state.docSize = document.getElementById('cfg-doc-size').value;
+    state.lineHeight = document.getElementById('cfg-line-height').value;
+    const fl = parseFloat(document.getElementById('cfg-first-line-cm').value);
+    state.firstLineCm = Number.isFinite(fl) ? fl : 1.25;
+    const qi = parseFloat(document.getElementById('cfg-quote-indent-cm').value);
+    state.quoteIndentCm = Number.isFinite(qi) ? qi : 4.0;
+    state.margins.top = Number(document.getElementById('cfg-m-top').value) || 30;
+    state.margins.bottom = Number(document.getElementById('cfg-m-bottom').value) || 20;
+    state.margins.left = Number(document.getElementById('cfg-m-left').value) || 30;
+    state.margins.right = Number(document.getElementById('cfg-m-right').value) || 20;
+    state.textAlign = document.getElementById('cfg-text-align').value;
+    state.pageNumMode = document.getElementById('cfg-page-num-mode').value;
+    state.viewMode = document.getElementById('cfg-view-mode').value;
+    state.duplex = document.getElementById('cfg-duplex').value;
+    state.showGuides = document.getElementById('cfg-show-guides').value === 'true';
 
-    state.margins = {
-      top: parseFloat(document.getElementById('cfg-m-top').value) || 30,
-      bottom: parseFloat(document.getElementById('cfg-m-bottom').value) || 20,
-      left: parseFloat(document.getElementById('cfg-m-left').value) || 30,
-      right: parseFloat(document.getElementById('cfg-m-right').value) || 20
-    };
+    const hdrTitle = document.getElementById('hdr-project-title');
+    if (hdrTitle) hdrTitle.textContent = state.projectTitle;
+    const sbTitle = document.getElementById('sidebar-proj-name');
+    if (sbTitle) sbTitle.textContent = state.projectTitle;
 
-    const sizeSel = document.getElementById('cfg-doc-size');
-    if (sizeSel && sizeSel.value) {
-      document.documentElement.style.setProperty('--doc-size', sizeSel.value);
-      const topBarFontSel = document.getElementById('font-size-sel');
-      if (topBarFontSel) topBarFontSel.value = sizeSel.value;
-    }
-
-    const fontSel = document.getElementById('cfg-font-family');
-    if (fontSel && fontSel.value) {
-      document.documentElement.style.setProperty('--font-doc', fontSel.value);
-    }
-
-    const viewModeSel = document.getElementById('cfg-view-mode');
-    if (viewModeSel) {
-      state.spreadMode = (viewModeSel.value === 'spread');
-    }
-
-    const guidesSel = document.getElementById('cfg-show-guides');
-    if (guidesSel) {
-      state.showGuides = (guidesSel.value === 'true');
-      const vgBtn = document.getElementById('btn-viewer-guides');
-      if (vgBtn) vgBtn.classList.toggle('active', !!state.showGuides);
-    }
-
-    applyMarginsToCSS();
+    applyMarginVars();
+    applyGlobalAbntRules();
     persist();
-    closeModal('modal-abnt');
-    renderSidebar();
     renderCenterEditor();
     renderRightThumbnails();
+    closeModal('modal-abnt');
   }
 
   function resetAbntDefaults() {
-    const projTitleInput = document.getElementById('cfg-proj-title');
-    if (projTitleInput) {
-      const capaSec = state.sections.find(s => s.id === 'capa');
-      if (capaSec && capaSec.fields) projTitleInput.value = capaSec.fields.titulo || '';
-    }
-    document.getElementById('cfg-m-top').value = 30;
-    document.getElementById('cfg-m-bottom').value = 20;
-    document.getElementById('cfg-m-left').value = 30;
-    document.getElementById('cfg-m-right').value = 20;
-    const sizeSel = document.getElementById('cfg-doc-size');
-    if (sizeSel) sizeSel.value = '12pt';
-    const fontSel = document.getElementById('cfg-font-family');
-    if (fontSel) fontSel.value = 'Arial, Helvetica, sans-serif';
-    const viewModeSel = document.getElementById('cfg-view-mode');
-    if (viewModeSel) viewModeSel.value = 'spread';
-    const guidesSel = document.getElementById('cfg-show-guides');
-    if (guidesSel) guidesSel.value = 'true';
+    state.fontFamily = "Arial, Helvetica, sans-serif";
+    state.docSize = "12pt";
+    state.lineHeight = "1.5";
+    state.firstLineCm = 1.25;
+    state.quoteIndentCm = 4.0;
+    state.margins = { top: 30, left: 30, bottom: 20, right: 20 };
+    state.textAlign = "justify";
+    state.pageNumMode = "textual";
+    state.viewMode = "spread";
+    state.duplex = "duplex";
+    state.showGuides = true;
+    openAbntModal();
+    applyConfigAbnt();
   }
 
-  function applyMarginsToCSS() {
+  function applyMargins() {
+    applyConfigAbnt();
+  }
+
+  function applyMarginVars() {
     const m = state.margins;
     document.documentElement.style.setProperty('--margin-top', m.top + 'mm');
     document.documentElement.style.setProperty('--margin-left', m.left + 'mm');
@@ -5444,73 +5573,136 @@
     document.documentElement.style.setProperty('--margin-right', m.right + 'mm');
     document.getElementById('status-left').textContent =
       `Documento ABNT NBR 14724 • Margens: Sup. ${(m.top/10).toFixed(1)}cm, Esq. ${(m.left/10).toFixed(1)}cm, Inf. ${(m.bottom/10).toFixed(1)}cm, Dir. ${(m.right/10).toFixed(1)}cm`;
+    applyGlobalAbntRules();
+  }
+
+  function saveProject() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'projeto-tcc-abnt.json';
+    a.click();
+  }
+
+  function openProjectModal() { document.getElementById('modal-project').classList.add('open'); }
+  function loadProjectFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        state = JSON.parse(reader.result);
+        if (!state.coverStyle.logoWidth) state.coverStyle.logoWidth = 30;
+        if (!state.previewZoom) state.previewZoom = 85;
+        migrateSectionTypes(state.sections);
+        persist(); applyMarginVars(); renderSidebar(); renderCenterEditor(); renderRightThumbnails(); closeModal('modal-project');
+      } catch (err) {
+        alert('Arquivo JSON inválido.');
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function resetToBlank() {
+    state = JSON.parse(JSON.stringify(BLANK_STATE));
+    persist(); applyMarginVars(); renderSidebar(); renderCenterEditor(); renderRightThumbnails(); closeModal('modal-project');
   }
 
   function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-    if (id === 'modal-image') editingFigBlockEl = null;
-    if (id === 'modal-link') editingLinkBlockEl = null;
-    if (id === 'modal-table') editingTabBlockEl = null;
-    if (id === 'modal-img-zoom') {
-      const target = document.getElementById('img-zoom-target');
-      if (target) target.src = '';
-    }
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('open');
     if (id === 'modal-url-viewer') {
-      const ifr = document.getElementById('url-viewer-iframe');
-      if (ifr) ifr.src = '';
+      const iframe = document.getElementById('url-viewer-iframe');
+      if (iframe) iframe.src = '';
     }
   }
-  function esc(str) { return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function esc(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
-  applyMarginsToCSS();
+  applyMarginVars();
+  const initViewerGuidesBtn = document.getElementById('btn-viewer-guides');
+  if (initViewerGuidesBtn) initViewerGuidesBtn.classList.toggle('active', !!state.showGuides);
   renderSidebar();
   renderCenterEditor();
   renderRightThumbnails();
-  (function enforceDesktopOnlyCompatibility() {
+  window.addEventListener('resize', () => schedulePreviewRefresh(180));
+
+  /* =========================================================================
+     DEVICE & VIEWPORT SCREEN GATE (CELULAR / TABLET / DESKTOP)
+     ========================================================================= */
+  function evaluateDeviceCompatibility() {
     const gate = document.getElementById('device-compat-gate');
+    if (!gate) return;
+
+    const ua = navigator.userAgent || '';
+    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    const minSide = Math.min(vw, vh);
+    const maxSide = Math.max(vw, vh);
+    const isPortrait = vh > vw;
+
+    // 1. Detect smartphone (iPhone, Android phone, Windows Phone, or narrow touch device)
+    const isIPhoneOrPod = /iPhone|iPod/i.test(ua);
+    const isAndroidPhone = /Android/i.test(ua) && /Mobile/i.test(ua);
+    const isWinPhone = /Windows Phone|IEMobile|Opera Mini/i.test(ua);
+    const isSmallTouchPhone = isTouch && maxSide < 768 && minSide < 500;
+    const isPhone = isIPhoneOrPod || isAndroidPhone || isWinPhone || isSmallTouchPhone;
+
+    // 2. Detect tablet (iPad, iPadOS desktop UA with touch, Android without Mobile, or medium touch screen)
+    const isIPad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const isAndroidTablet = /Android/i.test(ua) && !/Mobile/i.test(ua);
+    const isGenericTablet = /Tablet|PlayBook|Silk|Kindle/i.test(ua) || (isTouch && !isPhone && maxSide <= 1366);
+    const isTablet = !isPhone && (isIPad || isAndroidTablet || isGenericTablet);
+
     const iconEl = document.getElementById('device-gate-icon');
     const badgeEl = document.getElementById('device-gate-badge');
     const titleEl = document.getElementById('device-gate-title');
     const msgEl = document.getElementById('device-gate-msg');
     const specsEl = document.getElementById('device-gate-specs');
 
-    function evaluateDevice() {
-      const ua = navigator.userAgent || '';
-      const isTabletUA = /(ipad|tablet|playbook|silk)|(android(?!.*mobi))/i.test(ua);
-      const isMobileUA = /mobile|android.*mobi|iphone|ipod|blackberry|iemobile|opera mini/i.test(ua);
-      const isIPadOSDesktopUA = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isSmallViewport = Math.min(window.innerWidth || 0, window.innerHeight || 0) < 768 || (window.innerWidth || 0) < 960;
+    // Minimum comfortable dimensions to run the 3-column A4 workspace
+    const MIN_APP_WIDTH = 960;
+    const MIN_APP_HEIGHT = 540;
 
-      const isBlockedDevice = isMobileUA || isTabletUA || isIPadOSDesktopUA || isSmallViewport;
-      const category = (isMobileUA || /iphone|ipod|android.*mobi/i.test(ua))
-        ? 'Celular (Smartphone)'
-        : ((isTabletUA || isIPadOSDesktopUA) ? 'Tablet' : 'Tela reduzida / Modo não desktop');
+    if (isPhone) {
+      iconEl.textContent = '📱';
+      badgeEl.textContent = 'Acesso via Celular Detectado';
+      titleEl.textContent = 'Disponível apenas em telas maiores';
+      msgEl.textContent = 'Olá! Para oferecer a edição contínua e a diagramação A4 lado a lado com conforto, o Editor TIF / ABNT funciona apenas em telas maiores (computador, notebook ou tablet de tela ampla).';
+      specsEl.textContent = `Tela atual: ${vw} × ${vh} px • Recomendado: mínimo de ${MIN_APP_WIDTH} × ${MIN_APP_HEIGHT} px`;
+      gate.classList.add('active');
+      return;
+    }
 
-      if (isBlockedDevice) {
-        if (iconEl) iconEl.textContent = (isMobileUA || isTabletUA || isIPadOSDesktopUA) ? '📱' : '🖥️';
-        if (badgeEl) badgeEl.textContent = `Acesso bloqueado • ${category}`;
-        if (titleEl) titleEl.textContent = 'Este aplicativo é exclusivo para computador (Desktop)';
-        if (msgEl) {
-          msgEl.textContent =
-            'O Editor TIF / ABNT foi projetado exclusivamente para uso em computadores desktop com teclado, mouse e tela ampla. ' +
-            'Por conta do tamanho da tela, esta ferramenta ainda não está disponível para celulares ou tablets — mesmo na posição horizontal ou com zoom reduzido.';
-        }
-        if (specsEl) {
-          specsEl.textContent =
-            `Dispositivo detectado: ${category} • Resolução atual: ${window.innerWidth}×${window.innerHeight}px • Requer: Computador Desktop`;
-        }
-        if (gate) gate.classList.add('active');
-        document.body.style.overflow = 'hidden';
-      } else {
-        if (gate) gate.classList.remove('active');
-        document.body.style.overflow = '';
+    if (isTablet) {
+      const fitsCurrentOrientation = (vw >= MIN_APP_WIDTH && vh >= MIN_APP_HEIGHT);
+      if (!fitsCurrentOrientation) {
+        const fitsIfRotated = (vh >= MIN_APP_WIDTH && vw >= MIN_APP_HEIGHT);
+        iconEl.textContent = fitsIfRotated ? '🔄' : '📟';
+        badgeEl.textContent = isPortrait ? 'Tablet na Vertical' : 'Tablet na Horizontal';
+        titleEl.textContent = fitsIfRotated
+          ? 'Gire o tablet para a horizontal'
+          : 'Espaço insuficiente na tela do tablet';
+        msgEl.textContent = fitsIfRotated
+          ? 'Na orientação vertical não há largura suficiente para exibir o editor e as páginas A4 lado a lado. Vire o aparelho na horizontal ou acesse em uma tela maior.'
+          : 'Não há espaço suficiente na tela deste dispositivo para executar o Editor TIF / ABNT com conforto. Para utilizar o aplicativo, acesse por um dispositivo com tela maior (notebook ou computador).';
+        specsEl.textContent = `Tela atual: ${vw} × ${vh} px • Mínimo necessário: ${MIN_APP_WIDTH} × ${MIN_APP_HEIGHT} px`;
+        gate.classList.add('active');
+        return;
       }
     }
 
-    evaluateDevice();
-    window.addEventListener('resize', evaluateDevice);
-    window.addEventListener('orientationchange', evaluateDevice);
-  })();
+    // Desktop (or tablet with ample viewport dimensions): run normally
+    gate.classList.remove('active');
+  }
+
+  evaluateDeviceCompatibility();
+  window.addEventListener('resize', evaluateDeviceCompatibility);
+  window.addEventListener('orientationchange', () => setTimeout(evaluateDeviceCompatibility, 120));
+
 </script>
 </body>
 </html>
